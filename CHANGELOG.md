@@ -1,5 +1,7 @@
 # Changelog
 
+## [0.5.1](https://github.com/ElysiumOSS/grepo/compare/0.5.0...0.5.1) (2026-11-29)
+
 ## [0.5.0](https://github.com/ElysiumOSS/grepo/compare/0.4.2...0.5.0) (2026-06-16)
 
 ### Features
