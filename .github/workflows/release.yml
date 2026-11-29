@@ -24,21 +24,28 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: ./.github/actions/prepare
       - run: bun run build
-      - name: Set up npm auth
+      # npm publishes through trusted publishing (OIDC), so no long-lived npm
+      # token is stored or written to ~/.npmrc. The npm CLI exchanges this
+      # job's id-token (permissions: id-token: write) for a short-lived publish
+      # token and attaches provenance. That needs npm >= 11.5.1, but the Node
+      # 24.3.0 set up by ./.github/actions/prepare bundles npm 11.4.2, so pin a
+      # newer npm here. See https://docs.npmjs.com/trusted-publishers
+      - name: Upgrade npm for trusted publishing
         run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
+          npm install --global npm@11.21.2
+          npm --version
       # Run release-it directly instead of release-it-action. The action gates on
       # should-semantic-release, which returns false for "Merge pull request #N"
       # HEAD commits -- so merging PRs (this repo's workflow) never published to
       # npm. release-it's conventional-changelog plugin reads the full commit
       # range since the last tag and computes the bump regardless of merge
       # strategy; the job-level `if` above handles the re-trigger guard the
-      # action used to provide.
+      # action used to provide. `npm.skipChecks` in .release-it.json is required
+      # because `npm whoami` cannot authenticate with OIDC.
       - name: Release to npm
         run: bunx release-it --ci
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Publish to GitHub Packages
         run: |
           echo "@elysiumoss:registry=https://npm.pkg.github.com" >> ~/.npmrc
