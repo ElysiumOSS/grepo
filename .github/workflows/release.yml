@@ -30,6 +30,10 @@ jobs:
       # token and attaches provenance. That needs npm >= 11.5.1, but the Node
       # 24.3.0 set up by ./.github/actions/prepare bundles npm 11.4.2, so pin a
       # newer npm here. See https://docs.npmjs.com/trusted-publishers
+      # The trusted publisher on npmjs.com must name ElysiumOSS/grepo and
+      # release.yml, and must allow direct `npm publish`: release-it does not
+      # use `npm stage publish`, which is the only action newer configs allow
+      # by default.
       - name: Upgrade npm for trusted publishing
         run: |
           npm install --global npm@11.21.2
